@@ -21,7 +21,7 @@ jobs:
 
       - name: Extract source
         run: |
-          unzip -q SKARLET-VISUALS-1.4.1-source.zip -d source
+          unzip -q SKARLET-VISUALS-1.0V-source-fixed.zip -d source
 
       - name: Fix Gradle repositories
         run: |
@@ -45,6 +45,6 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SKARLET-VISUALS-1.4.1
+          name: SKARLET-VISUALS-1.0V
           path: source/SKARLET-CLIENT/build/libs/*.jar
           
