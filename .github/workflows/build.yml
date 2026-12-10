@@ -1,0 +1,50 @@
+
+name: Build SKARLET VISUALS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract source
+        run: |
+          unzip -q SKARLET-VISUALS-1.4.1-source.zip -d source
+
+      - name: Fix Gradle repositories
+        run: |
+          sed -i 's/RepositoriesMode.FAIL_ON_PROJECT_REPOS/RepositoriesMode.PREFER_PROJECT/' source/SKARLET-CLIENT/settings.gradle
+          cat >> source/SKARLET-CLIENT/build.gradle <<'EOF'
+
+          repositories {
+              maven { url = 'https://maven.fabricmc.net/' }
+              mavenCentral()
+          }
+          EOF
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11'
+
+      - name: Build mod
+        run: gradle -p source/SKARLET-CLIENT build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKARLET-VISUALS-1.4.1
+          path: source/SKARLET-CLIENT/build/libs/*.jar
+          
